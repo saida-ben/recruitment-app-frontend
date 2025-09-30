@@ -2,9 +2,10 @@ import { GoDot } from 'react-icons/go';
 import { IoIosMore } from 'react-icons/io';
 import { DropDownListComponent } from '@syncfusion/ej2-react-dropdowns';
 import React, { useEffect, useState } from "react";
-import { MdOutlineSupervisorAccount } from 'react-icons/md';
-import { BsBarChart } from 'react-icons/bs';
-import { FiBarChart } from 'react-icons/fi';
+import { MdOutlineSupervisorAccount, MdRefresh, MdWorkOutline } from 'react-icons/md';
+import { BsBarChart, BsPeople, BsBriefcase } from 'react-icons/bs';
+import { FiBarChart, FiUsers, FiFileText } from 'react-icons/fi';
+import { HiOutlineUsers, HiOutlineDocumentText, HiOutlineBriefcase } from 'react-icons/hi';
 import { Stacked, Pie, Button, LineChart, SparkLine } from '../components';
 import { 
   medicalproBranding, recentTransactions, weeklyStats, 
@@ -40,31 +41,33 @@ const Ecommerce = () => {
   const [offersChart, setOffersChart] = useState([]);
   const [monthsDropdown, setMonthsDropdown] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Fetch stats & offers chart
-  useEffect(() => {
+  const fetchData = async () => {
+    setIsRefreshing(true);
     const token = localStorage.getItem('token');
 
-    const fetchStats = async () => {
-      try {
-        const res = await fetch('http://localhost:3000/api/dashboard/stats', {
+    try {
+      const [statsRes, offersRes] = await Promise.all([
+        fetch('http://localhost:3000/api/dashboard/stats', {
           headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) setStats(await res.json());
-      } catch (error) { console.error(error); }
-    };
-
-    const fetchOffersChart = async () => {
-      try {
-        const res = await fetch('http://localhost:3000/api/dashboard/offers-chart', {
+        }),
+        fetch('http://localhost:3000/api/dashboard/offers-chart', {
           headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) setOffersChart(await res.json());
-      } catch (error) { console.error(error); }
-    };
+        })
+      ]);
 
-    fetchStats();
-    fetchOffersChart();
+      if (statsRes.ok) setStats(await statsRes.json());
+      if (offersRes.ok) setOffersChart(await offersRes.json());
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setTimeout(() => setIsRefreshing(false), 500);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
   }, []);
 
   // Build months dropdown
@@ -93,39 +96,110 @@ const Ecommerce = () => {
     : offersChart;
 
   const earningData = [
-    { icon: <MdOutlineSupervisorAccount />, amount: stats.candidatures, title: 'candidatures', iconColor: 'rgb(228, 106, 118)', iconBg: 'rgb(255, 244, 229)' },
-    { icon: <FiBarChart />, amount: stats.offres, title: 'offres', iconColor: '#03C9D7', iconBg: '#E5FAFB' },
-    { icon: <MdOutlineSupervisorAccount />, amount: stats.recruteurs, title: 'recruteurs', iconColor: 'rgb(255, 244, 229)', iconBg: 'rgb(254, 201, 15)' },
-    { icon: <MdOutlineSupervisorAccount />, amount: stats.users, title: 'users', iconColor: 'rgb(228, 106, 118)', iconBg: 'rgb(255, 244, 229)' },
+    { 
+      icon: <HiOutlineDocumentText />, 
+      amount: stats.candidatures, 
+      title: 'Candidatures', 
+      iconColor: '#03C9D7', 
+      iconBg: '#E5FAFB' 
+    },
+    { 
+      icon: <HiOutlineBriefcase />, 
+      amount: stats.offres, 
+      title: 'Offres', 
+      iconColor: 'rgb(0, 194, 146)', 
+      iconBg: 'rgb(235, 250, 242)' 
+    },
+    { 
+      icon: <BsPeople />, 
+      amount: stats.recruteurs, 
+      title: 'Recruteurs', 
+      iconColor: 'rgb(255, 142, 19)', 
+      iconBg: 'rgb(255, 244, 229)' 
+    },
+    { 
+      icon: <HiOutlineUsers />, 
+      amount: stats.users, 
+      title: 'Utilisateurs', 
+      iconColor: 'rgb(228, 106, 118)', 
+      iconBg: 'rgb(255, 244, 247)' 
+    },
   ];
 
   return (
-    <div className="mt-20">
-      {/* Stats Cards */}
-      <div className="flex flex-wrap justify-center">
-        {earningData.map(item => (
-          <div key={item.title} className="bg-white dark:text-gray-200 dark:bg-secondary-dark-bg md:w-56 h-44 p-4 pt-9 rounded-2xl m-3">
-            <button
-              type="button"
-              style={{ color: item.iconColor, backgroundColor: item.iconBg }}
-              className="text-2xl opacity-0.9 rounded-full p-4 hover:drop-shadow-xl"
+    <div className="mt-12 px-2 md:px-10">
+      {/* Header Section - Modern Style */}
+      <div className="mb-10">
+        <div className="flex justify-between items-start gap-4">
+          <div>
+            <h1 
+              className="text-4xl font-extrabold text-gray-800 pb-3 border-b-4 border-t-4 inline-block"
+              style={{ borderColor: currentColor }}
             >
-              {item.icon}
-            </button>
-            <p className="mt-3 text-lg font-semibold">{item.amount}</p>
-            <p className="text-sm text-gray-400 mt-1">{item.title}</p>
+              Tableau de Bord
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 mt-4 text-base">
+              Vue d'ensemble de vos statistiques
+            </p>
+          </div>
+          
+          <button
+            onClick={fetchData}
+            disabled={isRefreshing}
+            className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 whitespace-nowrap"
+            style={{ 
+              backgroundColor: currentColor,
+              color: 'white'
+            }}
+          >
+            <MdRefresh className={`text-xl ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>Actualiser</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        {earningData.map(item => (
+          <div 
+            key={item.title} 
+            className="bg-white dark:text-gray-200 dark:bg-secondary-dark-bg rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 dark:border-gray-700"
+          >
+            <div className="flex justify-between items-start">
+              <div>
+                <button
+                  type="button"
+                  style={{ color: item.iconColor, backgroundColor: item.iconBg }}
+                  className="text-3xl rounded-xl p-4 hover:drop-shadow-xl transition-all duration-200"
+                >
+                  {item.icon}
+                </button>
+              </div>
+            </div>
+            <div className="mt-6">
+              <p className="text-3xl font-bold">{item.amount}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{item.title}</p>
+            </div>
           </div>
         ))}
       </div>
 
-
-      {/* Recent Transactions & Sales Overview */}
-      <div className="flex gap-10 flex-wrap justify-center mt-10">
-
-        <div className="bg-white dark:text-gray-200 dark:bg-secondary-dark-bg p-6 rounded-2xl md:w-760">
-          <div className="flex justify-between items-center gap-2 mb-10">
-            <p className="text-xl font-semibold">Offres Mensuelles</p>
-            <DropDown currentMode={currentMode} months={monthsDropdown} selectedMonth={selectedMonth} setSelectedMonth={setSelectedMonth} />
+      {/* Chart Section */}
+      <div className="flex gap-10 flex-wrap justify-center">
+        <div className="bg-white dark:text-gray-200 dark:bg-secondary-dark-bg p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 w-full lg:w-[760px] border border-gray-100 dark:border-gray-700">
+          <div className="flex justify-between items-center gap-2 mb-8">
+            <div>
+              <p className="text-2xl font-bold">Offres Mensuelles</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Évolution des offres
+              </p>
+            </div>
+            <DropDown 
+              currentMode={currentMode} 
+              months={monthsDropdown} 
+              selectedMonth={selectedMonth} 
+              setSelectedMonth={setSelectedMonth} 
+            />
           </div>
           <div className="md:w-full overflow-auto">
             <LineChart data={filteredOffres} />

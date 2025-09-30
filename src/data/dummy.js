@@ -21,7 +21,8 @@ import product4 from './product4.jpg';
 import product5 from './product5.jpg';
 import product6 from './product6.jpg';
 import product7 from './product7.jpg';
-import product8 from './product8.jpg';
+
+import { MdDashboard, MdAdminPanelSettings, MdSecurity, MdAdd } from 'react-icons/md';
 
 export const gridOrderImage = (props) => (
   <div>
@@ -475,7 +476,7 @@ export const links = [
     links: [
       {
         name: 'Statistiques',
-        icon: <FiShoppingBag />,
+        icon: <MdDashboard  />,
       },
     ],
   },
@@ -490,11 +491,11 @@ export const links = [
       },
       {
         name: 'roles',
-        icon: <IoMdContacts />,
+        icon: <MdAdminPanelSettings />,
       },
       {
         name: 'permissions',
-        icon: <RiContactsLine />,
+        icon: <MdSecurity />,
       },
     ],
   },
@@ -504,11 +505,11 @@ export const links = [
     links: [
       {
         name: 'offres',
-        icon: <IoMdContacts />,
+        icon: <FiShoppingBag />,
       },
       {
         name: 'addOffre',
-        icon: <IoMdContacts />,
+        icon: <MdAdd />,
       },
     ],
   },
@@ -810,13 +811,6 @@ export const userProfileData = [
     desc: 'Account Settings',
     iconColor: '#03C9D7',
     iconBg: '#E5FAFB',
-  },
-  {
-    icon: <BsShield />,
-    title: 'My Inbox',
-    desc: 'Messages & Emails',
-    iconColor: 'rgb(0, 194, 146)',
-    iconBg: 'rgb(235, 250, 242)',
   },
   {
     icon: <FiCreditCard />,
